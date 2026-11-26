@@ -57,7 +57,9 @@ def enqueue(context, data, user, code, region, kind='brand', approved=False):
     item = outbox.setdefault(code, {'status': 'pending', 'payload': {
         'code': code, 'kind': kind, 'region': region_key(region),
         'created_at': datetime.now(ZoneInfo('Asia/Tashkent')).isoformat(timespec='seconds'),
-        'fields': {target: str(data.get(source, '')) for target, source in (
+        'fields': {target: (''.join(str(data.get(source, '')).split()).upper()
+                    if target == 'plate' and kind == 'brand' else str(data.get(source, '')))
+                   for target, source in (
             ('name', 'b_name'), ('phone', 'b_phone'), ('model', 'b_model'),
             ('year', 'b_year'), ('color', 'b_color'), ('plate', 'b_plate'))},
     }})
